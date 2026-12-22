@@ -815,21 +815,79 @@ function Home() {
             </button>
           </div>
 
-          <div className="kb-cat-grid" ref={catGridRef}>
-            {CATEGORIES.map((cat) => (
-              <button
-                key={cat.title}
-                type="button"
-                className="kb-cat-card"
-                onClick={() => setViewCategoryPage({ title: cat.title })}
-              >
-                <img src={cat.image} alt={cat.title} />
-                <span className="kb-cat-overlay">
-                  <span className="kb-cat-label">{cat.title}</span>
-                  <span className="kb-cat-arrow">&rarr;</span>
-                </span>
-              </button>
-            ))}
+          <div style={{ position: 'relative', minWidth: 0 }}>
+            <button
+              type="button"
+              aria-label="Scroll categories left"
+              onClick={() => catGridRef.current?.scrollBy({ left: -320, behavior: 'smooth' })}
+              style={{
+                position: 'absolute',
+                left: 8,
+                top: '50%',
+                transform: 'translateY(-50%)',
+                zIndex: 5,
+                width: 38,
+                height: 38,
+                borderRadius: 999,
+                border: '1px solid #d5e2d5',
+                background: 'rgba(255,255,255,0.96)',
+                color: '#087d28',
+                fontSize: 22,
+                fontWeight: 900,
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                boxShadow: '0 4px 14px rgba(0,0,0,0.14)',
+              }}
+            >
+              ‹
+            </button>
+
+            <div className="kb-cat-grid" ref={catGridRef}>
+              {CATEGORIES.map((cat) => (
+                <button
+                  key={cat.title}
+                  type="button"
+                  className="kb-cat-card"
+                  onClick={() => setViewCategoryPage({ title: cat.title })}
+                >
+                  <img src={cat.image} alt={cat.title} />
+                  <span className="kb-cat-overlay">
+                    <span className="kb-cat-label">{cat.title}</span>
+                    <span className="kb-cat-arrow">&rarr;</span>
+                  </span>
+                </button>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              aria-label="Scroll categories right"
+              onClick={() => catGridRef.current?.scrollBy({ left: 320, behavior: 'smooth' })}
+              style={{
+                position: 'absolute',
+                right: 8,
+                top: '50%',
+                transform: 'translateY(-50%)',
+                zIndex: 5,
+                width: 38,
+                height: 38,
+                borderRadius: 999,
+                border: '1px solid #d5e2d5',
+                background: 'rgba(255,255,255,0.96)',
+                color: '#087d28',
+                fontSize: 22,
+                fontWeight: 900,
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                boxShadow: '0 4px 14px rgba(0,0,0,0.14)',
+              }}
+            >
+              ›
+            </button>
           </div>
         </div>
       </section>
