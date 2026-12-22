@@ -1619,3 +1619,87 @@
     min-height: 220px;
   }
 }
+
+/* Mobile & Tablet Responsive Enhancements */
+@media (max-width: 768px) {
+  .kb-nav-links,
+  .kb-search {
+    display: none;
+  }
+
+  .kb-hamburger {
+    display: inline-flex;
+  }
+
+  .kb-hero {
+    min-height: 520px;
+  }
+
+  .kb-hero-content {
+    padding: 96px 18px 40px;
+  }
+
+  .kb-hero-title {
+    font-size: 30px;
+    line-height: 1.2;
+  }
+
+  .kb-features-bar {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    padding: 16px;
+  }
+
+  .kb-categories-layout {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .kb-listings-grid,
+  .kb-mandi-grid,
+  .kb-rental-grid,
+  .kb-testimonials-grid,
+  .kb-promo-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .kb-stats-bar {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+
+  .kb-cta-banner {
+    flex-direction: column;
+    text-align: center;
+    align-items: center;
+  }
+
+  .kb-footer-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .kb-footer-bottom {
+    flex-direction: column;
+    gap: 10px;
+    text-align: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .kb-features-bar,
+  .kb-stats-bar {
+    grid-template-columns: 1fr;
+  }
+
+  .kb-hero-btns {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .kb-btn-primary,
+  .kb-btn-secondary {
+    width: 100%;
+    justify-content: center;
+  }
+}
