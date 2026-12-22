@@ -77,6 +77,11 @@ const FEATURES = [
 
 const CATEGORIES = [
   {
+    title: 'कृषि मशीनरी व उपकरण',
+    image: 'https://images.unsplash.com/photo-1605000797499-95a51c5269ae?auto=format&fit=crop&w=600&q=80',
+    subcategories: ['ट्रैक्टर', 'हार्वेस्टर', 'रोटावेटर', 'सीड ड्रिल', 'थ्रेशर', 'पावर टिलर', 'हस्त उपकरण'],
+  },
+  {
     title: 'अनाज',
     image: grainsImg,
     subcategories: ['गेहूं', 'चावल / धान', 'मक्का', 'बाजरा', 'ज्वार'],
@@ -115,11 +120,6 @@ const CATEGORIES = [
     title: 'कीटनाशक',
     image: 'https://images.unsplash.com/photo-1625246333195-78d9c38ad449?auto=format&fit=crop&w=600&q=80',
     subcategories: ['कीटनाशक', 'फफूंदनाशक', 'खरपतवारनाशक', 'जैविक नीम तेल', 'ट्राइकोडर्मा'],
-  },
-  {
-    title: 'कृषि मशीनरी व उपकरण',
-    image: 'https://images.unsplash.com/photo-1605000797499-95a51c5269ae?auto=format&fit=crop&w=600&q=80',
-    subcategories: ['ट्रैक्टर', 'हार्वेस्टर', 'रोटावेटर', 'सीड ड्रिल', 'थ्रेशर', 'पावर टिलर', 'हस्त उपकरण'],
   },
   {
     title: 'सिंचाई और सोलर',
