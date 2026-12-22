@@ -1,0 +1,17 @@
+:root {
+  --kb-primary: #087d28;
+  --kb-primary-dark: #075b20;
+  --kb-light-green: #eaf5e9;
+  --kb-white: #ffffff;
+  --kb-bg: #f7f8f5;
+  --kb-text: #151515;
+  --kb-text-secondary: #555555;
+  --kb-border: #e6eae4;
+  --kb-accent: #f1c94a;
+  --kb-radius-sm: 12px;
+  --kb-radius-md: 18px;
+  --kb-radius-pill: 999px;
+  --kb-shadow-soft: 0 8px 24px rgba(15, 45, 20, 0.08);
+  --kb-shadow-card: 0 10px 26px rgba(15, 45, 20, 0.1);
+}
+

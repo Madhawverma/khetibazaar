@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kheti Bazaar — Login & Register</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            forest: {
+              900: '#122E22',
+              800: '#1B4332',
+              700: '#2D6A4F',
+              600: '#40916C',
+              500: '#52B788',
+              100: '#D8F3DC',
+              50: '#F2F9F4',
+            },
+            harvest: {
+              600: '#D97706',
+              500: '#E9C46A',
+              400: '#F4D58D',
+              100: '#FEF3C7',
+              50: '#FFFBEB',
+            },
+            cream: '#F8FAF7',
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', '"Noto Sans Devanagari"', 'sans-serif'],
+          },
+          boxShadow: {
+            'card': '0 20px 50px -12px rgba(27, 67, 50, 0.10)',
+            'soft': '0 4px 20px -2px rgba(27, 67, 50, 0.06)',
+            'glow': '0 8px 25px -4px rgba(45, 106, 79, 0.35)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    html, body {
+      background-color: #F8FAF7;
+      font-family: 'Plus Jakarta Sans', 'Inter', 'Noto Sans Devanagari', sans-serif;
+      scroll-behavior: smooth;
+    }
+    .hero-bg {
+      background:
+        radial-gradient(circle at 15% 20%, rgba(233, 196, 106, 0.18) 0%, transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(82, 183, 136, 0.28) 0%, transparent 50%),
+        linear-gradient(155deg, #122E22 0%, #1B4332 42%, #2D6A4F 100%);
+    }
+    .tab-pill { transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), width 0.32s ease; }
+    @keyframes floatSlow { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-6px); } }
+    .float-slow { animation: floatSlow 5s ease-in-out infinite; }
+    @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .animate-fade-slide { animation: fadeSlideUp 0.3s ease forwards; }
+    @keyframes toastIn { from { opacity: 0; transform: translateY(-20px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .toast-in { animation: toastIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .otp-input:focus { border-color: #2D6A4F; box-shadow: 0 0 0 3px rgba(45, 106, 79, 0.16); outline: none; }
+    .custom-scroll::-webkit-scrollbar { width: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(27, 67, 50, 0.15); border-radius: 9999px; }
+    .custom-scroll::-webkit-scrollbar-thumb:hover { background: rgba(27, 67, 50, 0.28); }
+  </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen lg:h-screen lg:overflow-hidden flex flex-col lg:flex-row">
+  <div id="toast-container" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none w-[92%] max-w-md"></div>
+
+  <!-- Forgot Password Modal -->
+  <div id="forgot-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-forest-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl shadow-card max-w-md w-full p-6 sm:p-7 animate-fade-slide relative">
+      <button onclick="closeForgotModal()" class="absolute top-5 right-5 text-slate-400 hover:text-slate-700 p-1.5 rounded-full hover:bg-slate-100 transition" aria-label="Close modal">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+      <div class="w-12 h-12 rounded-2xl bg-forest-50 text-forest-700 flex items-center justify-center mb-4">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
+      </div>
+      <h3 class="text-xl font-bold text-forest-900" data-i18n="forgotTitle">Reset your password</h3>
+      <p class="text-sm text-slate-500 mt-1.5" data-i18n="forgotDesc">Enter your registered mobile number or email and we'll send you a reset link.</p>
+      <form id="forgot-form" class="mt-5 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5" data-i18n="forgotLabel">Email or Mobile Number</label>
+          <input id="forgot-input" type="text" required placeholder="e.g. mahesh@example.com or 9876543210" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50/60 text-sm focus:bg-white focus:border-forest-700 focus:ring-2 focus:ring-forest-700/15 outline-none transition" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-forest-800 hover:bg-forest-900 text-white font-semibold text-sm shadow-glow transition cursor-pointer" data-i18n="forgotBtn">Send Reset Link</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Welcome / Auth Success Modal -->
+  <div id="success-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-forest-900/55 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl shadow-card max-w-md w-full p-7 text-center animate-fade-slide relative overflow-hidden">
+      <div class="absolute inset-x-0 top-0 h-2 bg-gradient-to-r from-forest-700 via-forest-500 to-harvest-500"></div>
+      <div class="w-16 h-16 rounded-full bg-forest-100 text-forest-700 flex items-center justify-center mx-auto mb-4 shadow-inner">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+      </div>
+      <span id="success-role-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-harvest-100 text-harvest-600 mb-3">Farmer Account</span>
+      <h3 id="success-title" class="text-2xl font-extrabold text-forest-900">Welcome to Kheti Bazaar!</h3>
+      <p id="success-desc" class="text-sm text-slate-600 mt-2 leading-relaxed">You are signed in and ready to trade fresh produce directly with zero middlemen.</p>
+      <div class="mt-6 bg-forest-50 rounded-2xl p-4 text-left border border-forest-100 space-y-2 text-xs text-forest-900">
+        <div class="flex justify-between">
+          <span class="text-slate-500" data-i18n="modalStatusLabel">Account Status</span>
+          <span class="font-semibold text-forest-700 flex items-center gap-1">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
+            <span data-i18n="modalVerified">Verified & Ready</span>
+          </span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-500" data-i18n="modalMandiLabel">Nearest Mandi Hub</span>
+          <span class="font-semibold">Indore Krishi Upaj Mandi</span>
+        </div>
+      </div>
+      <button onclick="closeSuccessModal()" class="mt-6 w-full py-3.5 rounded-xl bg-forest-800 hover:bg-forest-900 text-white font-semibold text-sm shadow-glow transition cursor-pointer" data-i18n="modalContinue">Explore Marketplace →</button>
+    </div>
+  </div>
+
+  <!-- Left Hero Panel -->
+  <aside class="hero-bg relative w-full lg:w-[46%] xl:w-[45%] lg:h-screen lg:overflow-hidden text-white overflow-hidden flex flex-col justify-between p-6 sm:p-10 lg:p-12 xl:p-14 shrink-0">
+    <svg class="absolute -bottom-16 -right-16 w-80 h-80 lg:w-[420px] lg:h-[420px] text-white/[0.06] pointer-events-none select-none" viewBox="0 0 200 200" fill="none">
+      <path d="M100 190C100 120 120 60 170 20" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+      <path d="M110 155C80 145 60 120 65 95C95 100 112 125 110 155Z" fill="currentColor"/>
+      <path d="M122 125C150 118 175 100 178 72C150 75 128 96 122 125Z" fill="currentColor"/>
+      <path d="M128 95C102 82 88 55 96 32C122 42 135 68 128 95Z" fill="currentColor"/>
+      <path d="M145 68C168 62 186 45 190 24C168 28 152 44 145 68Z" fill="currentColor"/>
+    </svg>
+    <div class="relative z-10 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-harvest-400 to-harvest-600 flex items-center justify-center shadow-lg shadow-black/20">
+          <svg class="w-6 h-6 text-forest-900" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/>
+            <path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/>
+            <path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/>
+          </svg>
+        </div>
+        <div>
+          <span class="text-xl sm:text-2xl font-extrabold tracking-tight block leading-none">Kheti <span class="text-harvest-400">Bazaar</span></span>
+          <span class="text-[11px] font-medium tracking-wider uppercase text-forest-100/80 block mt-0.5" data-i18n="brandSub">खेती बाज़ार • India</span>
+        </div>
+      </div>
+      <div class="lg:hidden">
+        <button onclick="toggleLanguage()" class="lang-btn flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/20 text-xs font-semibold transition cursor-pointer">
+          <span class="lang-label">हिन्दी</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="relative z-10 my-8 lg:my-0">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-xs font-medium text-harvest-400 mb-5">
+        <span class="w-2 h-2 rounded-full bg-harvest-400 animate-pulse"></span>
+        <span data-i18n="heroBadge">India's Trusted Direct Farm Marketplace</span>
+      </div>
+      <h1 class="text-3xl sm:text-4xl xl:text-5xl font-extrabold leading-[1.15] tracking-tight" data-i18n="heroTitle">
+        Fresh from the Farm <br class="hidden sm:block" /><span class="text-harvest-400">to Your Table.</span>
+      </h1>
+      <p class="mt-4 text-sm sm:text-base text-forest-100/85 max-w-md leading-relaxed" data-i18n="heroDesc">
+        Empowering Indian farmers and wholesale buyers to connect directly with transparent mandi rates, zero middlemen, and instant digital payments.
+      </p>
+      <div class="mt-7 grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3 gap-3">
+        <div class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl bg-white/[0.08] border border-white/10 backdrop-blur-sm">
+          <span class="text-harvest-400 font-bold">✓</span>
+          <span class="text-xs font-semibold leading-tight" data-i18n="trust1">100% Direct Farm Trade</span>
+        </div>
+        <div class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl bg-white/[0.08] border border-white/10 backdrop-blur-sm">
+          <span class="text-harvest-400 font-bold">₹0</span>
+          <span class="text-xs font-semibold leading-tight" data-i18n="trust2">Zero Middlemen</span>
+        </div>
+        <div class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl bg-white/[0.08] border border-white/10 backdrop-blur-sm">
+          <span class="text-harvest-400 font-bold">⚡</span>
+          <span class="text-xs font-semibold leading-tight" data-i18n="trust3">Instant Payments</span>
+        </div>
+      </div>
+
+      <div class="hidden sm:block mt-8 float-slow">
+        <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-4 max-w-md shadow-xl shadow-black/15">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-[11px] uppercase tracking-wider font-bold text-harvest-400 flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+              <span data-i18n="liveLabel">Live Mandi Rates • Today</span>
+            </span>
+            <span class="text-[11px] font-medium text-forest-100/70">Indore Mandi</span>
+          </div>
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between gap-3 bg-white/[0.06] rounded-xl px-3 py-2 border border-white/10">
+              <div><p class="text-xs font-bold leading-tight">Sharbati Wheat (Grade A)</p><p class="text-[10px] text-forest-100/70">142 active lots • Direct pickup</p></div>
+              <div class="text-right shrink-0"><p class="text-xs font-extrabold text-harvest-400">₹2,940/q</p><p class="text-[10px] font-semibold text-emerald-300">+4.2% ↑</p></div>
+            </div>
+            <div class="flex items-center justify-between gap-3 bg-white/[0.06] rounded-xl px-3 py-2 border border-white/10">
+              <div><p class="text-xs font-bold leading-tight">Yellow Soybean</p><p class="text-[10px] text-forest-100/70">98 active lots • Verified quality</p></div>
+              <div class="text-right shrink-0"><p class="text-xs font-extrabold text-harvest-400">₹4,680/q</p><p class="text-[10px] font-semibold text-emerald-300">+1.8% ↑</p></div>
+            </div>
+            <div class="flex items-center justify-between gap-3 bg-white/[0.06] rounded-xl px-3 py-2 border border-white/10">
+              <div><p class="text-xs font-bold leading-tight">Red Onion (Nasik)</p><p class="text-[10px] text-forest-100/70">64 active lots • Ready to dispatch</p></div>
+              <div class="text-right shrink-0"><p class="text-xs font-extrabold text-harvest-400">₹1,850/q</p><p class="text-[10px] font-semibold text-emerald-300">+3.1% ↑</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="relative z-10 hidden lg:flex items-center justify-between pt-6 border-t border-white/15 text-xs text-forest-100/80">
+      <div class="flex items-center gap-6">
+        <div><span class="text-lg font-extrabold text-white block leading-tight">50,000+</span><span data-i18n="statFarmers">Verified Farmers</span></div>
+        <div class="w-px h-7 bg-white/15"></div>
+        <div><span class="text-lg font-extrabold text-white block leading-tight">12,400+</span><span data-i18n="statBuyers">Active Buyers</span></div>
+        <div class="w-px h-7 bg-white/15"></div>
+        <div><span class="text-lg font-extrabold text-white block leading-tight">₹0</span><span data-i18n="statFee">Brokerage Fee</span></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Right Panel -->
+  <main class="flex-1 flex flex-col justify-between p-5 sm:p-8 lg:p-10 xl:p-12 bg-cream custom-scroll lg:h-screen lg:overflow-y-auto">
+    <div class="hidden lg:flex items-center justify-between mb-6">
+      <div class="text-xs font-medium text-slate-500 flex items-center gap-2">
+        <span data-i18n="secureNote">256-bit Secure Agricultural Trade Portal</span>
+      </div>
+      <button onclick="toggleLanguage()" class="lang-btn flex items-center gap-2 px-4 py-2 rounded-full bg-white hover:bg-forest-50 border border-slate-200 text-forest-800 text-xs font-semibold shadow-sm transition cursor-pointer">
+        <span class="lang-label">हिन्दी</span>
+      </button>
+    </div>
+
+    <div class="w-full max-w-[460px] mx-auto my-auto">
+      <div class="bg-white rounded-3xl shadow-card border border-slate-100/80 p-6 sm:p-8">
+        <div class="relative bg-slate-100/90 p-1.5 rounded-2xl flex items-center mb-6" role="tablist">
+          <div id="tab-indicator" class="tab-pill absolute top-1.5 bottom-1.5 left-1.5 w-[calc(50%-6px)] bg-white rounded-xl shadow-sm"></div>
+          <button id="tab-login" type="button" onclick="switchAuthTab('login')" class="relative z-10 flex-1 py-2.5 text-sm font-bold text-forest-900 transition-colors cursor-pointer" data-i18n="tabLogin">Login</button>
+          <button id="tab-register" type="button" onclick="switchAuthTab('register')" class="relative z-10 flex-1 py-2.5 text-sm font-bold text-slate-500 transition-colors cursor-pointer" data-i18n="tabRegister">Register</button>
+        </div>
+
+        <div class="mb-5">
+          <h2 id="form-heading" class="text-2xl font-extrabold text-forest-900 tracking-tight" data-i18n="loginHeading">Welcome back!</h2>
+          <p id="form-subheading" class="text-xs sm:text-sm text-slate-500 mt-1" data-i18n="loginSub">Sign in directly with your phone or email.</p>
+        </div>
+
+        <!-- Login Form -->
+        <form id="login-form" class="space-y-4 animate-fade-slide" novalidate>
+          <div class="flex items-center gap-2 p-1 rounded-xl bg-forest-50 border border-forest-100">
+            <button type="button" id="method-otp-btn" onclick="switchLoginMethod('otp')" class="flex-1 py-2 text-xs font-bold rounded-lg bg-white text-forest-800 shadow-sm transition cursor-pointer" data-i18n="methodOtp">📱 Phone + OTP</button>
+            <button type="button" id="method-email-btn" onclick="switchLoginMethod('email')" class="flex-1 py-2 text-xs font-bold rounded-lg text-slate-500 hover:text-forest-800 transition cursor-pointer" data-i18n="methodEmail">✉️ Email + Password</button>
+          </div>
+
+          <div id="login-otp-section" class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5" data-i18n="mobileLabel">Mobile Number</label>
+              <div class="flex rounded-xl border border-slate-200 bg-slate-50/50 focus-within:bg-white focus-within:border-forest-700 focus-within:ring-2 focus-within:ring-forest-700/15 transition overflow-hidden">
+                <span class="px-3.5 py-3 text-sm font-bold text-forest-900 bg-slate-100/80 border-r border-slate-200 flex items-center gap-1 select-none">+91</span>
+                <input id="login-phone" type="tel" maxlength="10" inputmode="numeric" placeholder="98765 43210" class="flex-1 px-3.5 py-3 bg-transparent text-sm font-medium outline-none" />
+                <button type="button" id="send-otp-btn" onclick="sendOTP()" class="px-3.5 text-xs font-bold text-forest-700 hover:text-forest-900 hover:bg-forest-50 border-l border-slate-200 transition cursor-pointer whitespace-nowrap" data-i18n="sendOtpBtn">Send OTP</button>
+              </div>
+              <p id="login-phone-error" class="hidden text-xs text-red-600 mt-1.5 font-medium"></p>
+            </div>
+            <div id="otp-box" class="hidden space-y-2.5 animate-fade-slide">
+              <div class="flex items-center justify-between">
+                <label class="text-xs font-semibold text-slate-700" data-i18n="enterOtpLabel">Enter 4-digit OTP</label>
+                <span id="otp-timer-wrap" class="text-xs font-medium text-slate-500">Resend in <strong id="otp-timer" class="text-forest-700">30s</strong></span>
+                <button type="button" id="resend-otp-btn" onclick="sendOTP()" class="hidden text-xs font-bold text-forest-700 hover:underline cursor-pointer">Resend OTP</button>
+              </div>
+              <div class="grid grid-cols-4 gap-3">
+                <input type="text" maxlength="1" inputmode="numeric" class="otp-input w-full h-12 text-center text-lg font-extrabold rounded-xl border border-slate-200 bg-slate-50/60" />
+                <input type="text" maxlength="1" inputmode="numeric" class="otp-input w-full h-12 text-center text-lg font-extrabold rounded-xl border border-slate-200 bg-slate-50/60" />
+                <input type="text" maxlength="1" inputmode="numeric" class="otp-input w-full h-12 text-center text-lg font-extrabold rounded-xl border border-slate-200 bg-slate-50/60" />
+                <input type="text" maxlength="1" inputmode="numeric" class="otp-input w-full h-12 text-center text-lg font-extrabold rounded-xl border border-slate-200 bg-slate-50/60" />
+              </div>
+              <p class="text-[11px] text-forest-700 bg-forest-50 px-3 py-1.5 rounded-lg inline-block">Demo tip: Use any 4 digits (e.g., 1234)</p>
+            </div>
+          </div>
+
+          <div id="login-email-section" class="hidden space-y-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5" data-i18n="emailLabel">Email Address</label>
+              <input id="login-email" type="email" placeholder="you@example.com" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50/50 text-sm focus:bg-white focus:border-forest-700 outline-none transition" />
+              <p id="login-email-error" class="hidden text-xs text-red-600 mt-1.5 font-medium"></p>
+            </div>
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="text-xs font-semibold text-slate-700" data-i18n="passwordLabel">Password</label>
+                <button type="button" onclick="openForgotModal()" class="text-xs font-semibold text-forest-700 hover:underline cursor-pointer" data-i18n="forgotLink">Forgot Password?</button>
+              </div>
+              <input id="login-password" type="password" placeholder="••••••••" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50/50 text-sm focus:bg-white focus:border-forest-700 outline-none transition" />
+              <p id="login-password-error" class="hidden text-xs text-red-600 mt-1.5 font-medium"></p>
+            </div>
+          </div>
+
+          <button type="submit" class="w-full py-3.5 rounded-xl bg-forest-800 hover:bg-forest-900 text-white font-bold text-sm shadow-glow transition cursor-pointer mt-2">
+            <span data-i18n="loginCta">Sign In to Kheti Bazaar →</span>
+          </button>
+        </form>
+
+        <!-- Register Form -->
+        <form id="register-form" class="hidden space-y-3.5 animate-fade-slide" novalidate>
+          <input id="reg-name" type="text" placeholder="Full Name (e.g. Mahesh Nagar)" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-sm outline-none" />
+          <p id="reg-name-error" class="hidden text-xs text-red-600 font-medium"></p>
+          <div class="grid grid-cols-2 gap-3">
+            <input id="reg-phone" type="tel" maxlength="10" placeholder="9876543210" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-sm outline-none" />
+            <input id="reg-email" type="email" placeholder="Email Address" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-sm outline-none" />
+          </div>
+          <input id="reg-password" type="password" placeholder="Create a strong password" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-sm outline-none" />
+          <label class="flex items-start gap-2 text-xs text-slate-600 cursor-pointer">
+            <input id="reg-terms" type="checkbox" class="mt-0.5 accent-forest-700" />
+            <span>I agree to Kheti Bazaar's Terms of Trade &amp; Privacy Policy.</span>
+          </label>
+          <button type="submit" class="w-full py-3.5 rounded-xl bg-forest-800 hover:bg-forest-900 text-white font-bold text-sm shadow-glow transition cursor-pointer">
+            Create Free Account →
+          </button>
+        </form>
+
+        <div class="relative my-5 flex items-center">
+          <div class="flex-grow border-t border-slate-200"></div>
+          <span class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">or continue with</span>
+          <div class="flex-grow border-t border-slate-200"></div>
+        </div>
+
+        <button type="button" onclick="handleGoogleAuth()" class="w-full py-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm flex items-center justify-center gap-2.5 transition shadow-sm cursor-pointer">
+          <svg class="w-4 h-4" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+            <path fill="#34A853" d="M12.255 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.515 21.3 7.565 24 12.255 24z"/>
+            <path fill="#FBBC05" d="M5.525 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 000 10.76l3.98-3.09z"/>
+            <path fill="#EA4335" d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.69 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+          </svg>
+          <span>Continue with Google</span>
+        </button>
+      </div>
+    </div>
+
+    <p class="text-center text-[11px] text-slate-400 mt-6">© 2026 Kheti Bazaar AgriTech Pvt. Ltd. • Made with pride for Indian Agriculture</p>
+  </main>
+
+  <script>
+    let currentLang = 'en';
+    let currentTab = 'login';
+    let currentRole = 'farmer';
+    let currentLoginMethod = 'otp';
+    let otpSent = false;
+    let otpCountdown = null;
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'en' ? 'hi' : 'en';
+      document.querySelectorAll('.lang-label').forEach(el => el.textContent = currentLang === 'en' ? 'हिन्दी' : 'English');
+      showToast(currentLang === 'hi' ? 'भाषा हिन्दी में बदली गई' : 'Language switched to English', 'info');
+    }
+    function switchAuthTab(tab) {
+      currentTab = tab;
+      document.getElementById('tab-indicator').style.transform = tab === 'login' ? 'translateX(0%)' : 'translateX(calc(100% + 6px))';
+      document.getElementById('login-form').classList.toggle('hidden', tab !== 'login');
+      document.getElementById('register-form').classList.toggle('hidden', tab !== 'register');
+      document.getElementById('form-heading').textContent = tab === 'login' ? 'Welcome back!' : 'Join Kheti Bazaar';
+    }
+    function selectRole(role) {
+      currentRole = role;
+      document.getElementById('role-farmer').className = role === 'farmer' ? 'text-left p-3 rounded-2xl border-2 border-forest-700 bg-forest-50/70 cursor-pointer' : 'text-left p-3 rounded-2xl border-2 border-slate-200 bg-white cursor-pointer';
+      document.getElementById('role-buyer').className = role === 'buyer' ? 'text-left p-3 rounded-2xl border-2 border-forest-700 bg-forest-50/70 cursor-pointer' : 'text-left p-3 rounded-2xl border-2 border-slate-200 bg-white cursor-pointer';
+    }
+    function switchLoginMethod(method) {
+      currentLoginMethod = method;
+      document.getElementById('login-otp-section').classList.toggle('hidden', method !== 'otp');
+      document.getElementById('login-email-section').classList.toggle('hidden', method !== 'email');
+    }
+    function sendOTP() {
+      const phone = document.getElementById('login-phone').value.replace(/\D/g, '');
+      if (phone.length !== 10) { showToast('Enter a valid 10-digit mobile number', 'error'); return; }
+      otpSent = true;
+      document.getElementById('otp-box').classList.remove('hidden');
+      showToast(`OTP sent to +91 ${phone}!`, 'success');
+      let t = 30;
+      clearInterval(otpCountdown);
+      otpCountdown = setInterval(() => {
+        t--;
+        document.getElementById('otp-timer').textContent = `${t}s`;
+        if (t <= 0) { clearInterval(otpCountdown); }
+      }, 1000);
+    }
+    document.getElementById('login-form').addEventListener('submit', (e) => { e.preventDefault(); openSuccessModal('login'); });
+    document.getElementById('register-form').addEventListener('submit', (e) => { e.preventDefault(); openSuccessModal('register'); });
+    document.getElementById('forgot-form').addEventListener('submit', (e) => { e.preventDefault(); closeForgotModal(); showToast('Password reset link sent!', 'success'); });
+    function handleGoogleAuth() { showToast('Connecting with Google...', 'info'); setTimeout(() => openSuccessModal(currentTab), 600); }
+    function openForgotModal() { document.getElementById('forgot-modal').classList.remove('hidden'); document.getElementById('forgot-modal').classList.add('flex'); }
+    function closeForgotModal() { document.getElementById('forgot-modal').classList.add('hidden'); document.getElementById('forgot-modal').classList.remove('flex'); }
+    function openSuccessModal(mode) {
+      document.getElementById('success-title').textContent = mode === 'login' ? 'Welcome back to Kheti Bazaar!' : 'Account Created Successfully!';
+      document.getElementById('success-modal').classList.remove('hidden');
+      document.getElementById('success-modal').classList.add('flex');
+    }
+    function closeSuccessModal() { document.getElementById('success-modal').classList.add('hidden'); document.getElementById('success-modal').classList.remove('flex'); }
+    function showToast(msg, type = 'success') {
+      const c = document.getElementById('toast-container');
+      const d = document.createElement('div');
+      d.className = `toast-in pointer-events-auto px-4 py-3 rounded-2xl shadow-lg text-xs font-semibold ${type === 'error' ? 'bg-red-600 text-white' : 'bg-forest-900 text-white'}`;
+      d.textContent = msg;
+      c.appendChild(d);
+      setTimeout(() => d.remove(), 3000);
+    }
+  </script>
+</body>
+</html>
+

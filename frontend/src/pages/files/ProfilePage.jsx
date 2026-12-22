@@ -1,0 +1,505 @@
+import { useState } from 'react';
+import { LANGUAGES } from '../../i18n.js';
+import Footer from './Footer.jsx';
+import '../style/ProfilePage.css';
+
+const DEFAULT_USER = {
+  name: 'Madhaw Verma',
+  initials: 'MV',
+  phone: '+91 87701 52422',
+  email: 'madhaw@khetibazar.in',
+  location: 'सीहोर, मध्य प्रदेश',
+  role: 'सत्यापित किसान',
+  joined: 'जनवरी 2026',
+  points: 50,
+};
+
+const MY_POSTS = [
+  { id: 1, title: 'शरबती गेहूं (ग्रेड A)', price: '₹2,450 / क्विंटल', status: 'सक्रिय', views: 124 },
+  { id: 2, title: 'महिंद्रा 575 DI ट्रैक्टर', price: '₹800 / घंटा', status: 'किराए पर', views: 89 },
+];
+
+const SAVED_POSTS = [
+  { id: 101, title: 'ताज़े टमाटर (थोक)', price: '₹1,800 / क्विंटल', location: 'नासिक, महाराष्ट्र' },
+  { id: 102, title: 'जैविक कम्पोस्ट पैक (50kg)', price: '₹620 / बोरी', location: 'इंदौर, मध्य प्रदेश' },
+];
+
+export default function ProfilePage({ user = DEFAULT_USER, lang = 'hi', onLangChange, onBack, onLogout, onCreatePost }) {
+  const [active, setActive] = useState('profile');
+  const [editing, setEditing] = useState(false);
+  const [profile, setProfile] = useState({ ...DEFAULT_USER, ...user });
+  const [toast, setToast] = useState('');
+
+  const isHi = lang === 'hi';
+
+  const notify = (msg) => {
+    setToast(msg);
+    window.clearTimeout(window.__kbProfToast);
+    window.__kbProfToast = window.setTimeout(() => setToast(''), 2400);
+  };
+
+  const navItemStyle = (id, danger = false) => {
+    const isAct = active === id;
+    return {
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      width: '100%',
+      padding: '10px 14px',
+      borderRadius: 12,
+      border: 'none',
+      borderLeft: isAct ? '3.5px solid #8a4319' : '3.5px solid transparent',
+      background: isAct ? '#f7e5d8' : 'transparent',
+      color: danger ? '#c92a2a' : isAct ? '#4a2109' : '#242924',
+      fontSize: 14,
+      fontWeight: isAct ? 800 : 600,
+      cursor: 'pointer',
+      textAlign: 'left',
+      fontFamily: 'inherit',
+    };
+  };
+
+  return (
+    <div style={{ minHeight: '100vh', background: '#f8f5f1', color: '#141d15', fontFamily: "'Noto Sans Devanagari', 'Inter', sans-serif" }}>
+      {/* Top Bar */}
+      <header
+        style={{
+          background: '#ffffff',
+          borderBottom: '1px solid #ebe3da',
+          padding: '12px 5%',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          position: 'sticky',
+          top: 0,
+          zIndex: 20,
+        }}
+      >
+        <button
+          type="button"
+          onClick={onBack}
+          style={{
+            background: '#eaf5e9',
+            border: '1px solid #c9e3c6',
+            color: '#087d28',
+            fontWeight: 800,
+            fontSize: 13.5,
+            padding: '7px 16px',
+            borderRadius: 999,
+            cursor: 'pointer',
+            fontFamily: 'inherit',
+          }}
+        >
+          &larr; {isHi ? 'होम पर वापस' : 'Back to Home'}
+        </button>
+        <strong style={{ fontSize: 15 }}>{isHi ? 'मेरी प्रोफ़ाइल' : 'My Profile'}</strong>
+        <button
+          type="button"
+          onClick={onCreatePost}
+          style={{
+            background: '#087d28',
+            border: 'none',
+            color: '#ffffff',
+            fontWeight: 800,
+            fontSize: 13,
+            padding: '7px 14px',
+            borderRadius: 999,
+            cursor: 'pointer',
+            fontFamily: 'inherit',
+          }}
+        >
+          + {isHi ? 'पोस्ट बनाएं' : 'Create Post'}
+        </button>
+      </header>
+
+      {/* Main 2-Column Layout */}
+      <main
+        style={{
+          maxWidth: 1120,
+          margin: '24px auto',
+          padding: '0 20px',
+          display: 'grid',
+          gridTemplateColumns: 'minmax(260px, 300px) 1fr',
+          gap: 24,
+          alignItems: 'start',
+        }}
+      >
+        {/* Left Sidebar (exact match to screenshot) */}
+        <aside
+          style={{
+            background: '#ffffff',
+            border: '1px solid #e7ddd1',
+            borderRadius: 20,
+            padding: '18px 14px',
+            boxShadow: '0 6px 22px rgba(45,25,10,0.04)',
+          }}
+        >
+          {/* User Header */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '4px 6px 16px', borderBottom: '1px solid #efe7de' }}>
+            <div
+              style={{
+                width: 48,
+                height: 48,
+                borderRadius: 999,
+                background: '#f7e5d8',
+                color: '#2c1e16',
+                fontSize: 17,
+                fontWeight: 900,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
+              }}
+            >
+              {profile.initials || 'MV'}
+            </div>
+            <div>
+              <strong style={{ display: 'block', fontSize: 15.5, color: '#141d15' }}>{profile.name}</strong>
+              <span style={{ fontSize: 12.5, color: '#5c534a' }}>{profile.phone}</span>
+            </div>
+          </div>
+
+          {/* Section 1: आपकी गतिविधि */}
+          <div style={{ padding: '14px 0 8px', borderBottom: '1px solid #efe7de' }}>
+            <div style={{ fontSize: 12, fontWeight: 700, color: '#6b6055', padding: '0 14px 8px' }}>
+              {isHi ? 'आपकी गतिविधि' : 'Your Activity'}
+            </div>
+            {[
+              { id: 'posts', icon: '📋', label: isHi ? 'मेरी पोस्ट' : 'My Posts' },
+              { id: 'saved', icon: '♡', label: isHi ? 'सेव की हुई पोस्ट' : 'Saved Posts' },
+              { id: 'ads', icon: '✨', label: isHi ? 'मेरे विज्ञापन' : 'My Ads' },
+              { id: 'wallet', icon: '👛', label: isHi ? 'वॉलेट' : 'Wallet', badge: isHi ? `${profile.points} पॉइंट` : `${profile.points} pts` },
+              { id: 'notifications', icon: '🔔', label: isHi ? 'सूचनाएं' : 'Notifications' },
+            ].map((item) => (
+              <button key={item.id} type="button" onClick={() => setActive(item.id)} style={navItemStyle(item.id)}>
+                <span style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                  <span style={{ width: 20, textAlign: 'center' }}>{item.icon}</span>
+                  <span>{item.label}</span>
+                </span>
+                {item.badge && <span style={{ fontSize: 12.5, fontWeight: 800, color: '#1b241c' }}>{item.badge}</span>}
+              </button>
+            ))}
+          </div>
+
+          {/* Section 2: सेटिंग */}
+          <div style={{ padding: '14px 0 8px', borderBottom: '1px solid #efe7de' }}>
+            <div style={{ fontSize: 12, fontWeight: 700, color: '#6b6055', padding: '0 14px 8px' }}>
+              {isHi ? 'सेटिंग' : 'Settings'}
+            </div>
+            {[
+              { id: 'profile', icon: '👤', label: isHi ? 'प्रोफ़ाइल' : 'Profile' },
+              { id: 'language', icon: '文A', label: isHi ? 'भाषा' : 'Language' },
+              { id: 'blocked', icon: '⊘', label: isHi ? 'ब्लॉक किए गए लोग' : 'Blocked Users' },
+              { id: 'privacy', icon: '🔒', label: isHi ? 'गोपनीयता और विज्ञापन' : 'Privacy & Ads' },
+            ].map((item) => (
+              <button key={item.id} type="button" onClick={() => setActive(item.id)} style={navItemStyle(item.id)}>
+                <span style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                  <span style={{ width: 20, textAlign: 'center', fontSize: item.id === 'language' ? 12 : 15 }}>{item.icon}</span>
+                  <span>{item.label}</span>
+                </span>
+              </button>
+            ))}
+          </div>
+
+          {/* Section 3: मदद */}
+          <div style={{ padding: '14px 0 8px', borderBottom: '1px solid #efe7de' }}>
+            <div style={{ fontSize: 12, fontWeight: 700, color: '#6b6055', padding: '0 14px 8px' }}>
+              {isHi ? 'मदद' : 'Help'}
+            </div>
+            <button type="button" onClick={() => setActive('help')} style={navItemStyle('help')}>
+              <span style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                <span style={{ width: 20, textAlign: 'center' }}>❓</span>
+                <span>{isHi ? 'मदद' : 'Help'}</span>
+              </span>
+            </button>
+            <button type="button" onClick={() => notify(isHi ? 'सहमति वापस लेने का अनुरोध दर्ज' : 'Consent withdrawal requested')} style={navItemStyle('consent')}>
+              <span style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                <span style={{ width: 20, textAlign: 'center' }}>🛡️</span>
+                <span>{isHi ? 'सहमति वापस लें' : 'Withdraw Consent'}</span>
+              </span>
+            </button>
+            <button type="button" onClick={() => notify(isHi ? 'खाता हटाने के लिए support@khetibazar.in पर संपर्क करें' : 'Contact support@khetibazar.in to delete account')} style={navItemStyle('delete', true)}>
+              <span style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                <span style={{ width: 20, textAlign: 'center' }}>🗑️</span>
+                <span>{isHi ? 'खाता हटाएँ' : 'Delete Account'}</span>
+              </span>
+            </button>
+          </div>
+
+          {/* Logout */}
+          <div style={{ paddingTop: 8 }}>
+            <button type="button" onClick={() => onLogout?.()} style={navItemStyle('logout')}>
+              <span style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                <span style={{ width: 20, textAlign: 'center' }}>↪</span>
+                <span>{isHi ? 'लॉग आउट' : 'Logout'}</span>
+              </span>
+            </button>
+          </div>
+        </aside>
+
+        {/* Right Content Area */}
+        <section
+          style={{
+            background: '#ffffff',
+            border: '1px solid #e7ddd1',
+            borderRadius: 20,
+            padding: 24,
+            minHeight: 420,
+            boxShadow: '0 6px 22px rgba(45,25,10,0.04)',
+          }}
+        >
+          {active === 'profile' && (
+            <div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18, flexWrap: 'wrap', gap: 10 }}>
+                <h2 style={{ margin: 0, fontSize: 20, fontWeight: 900 }}>{isHi ? 'प्रोफ़ाइल जानकारी' : 'Profile Details'}</h2>
+                <button
+                  type="button"
+                  onClick={() => setEditing((v) => !v)}
+                  style={{
+                    background: '#f7e5d8',
+                    color: '#4a2109',
+                    border: 'none',
+                    padding: '8px 16px',
+                    borderRadius: 10,
+                    fontWeight: 800,
+                    cursor: 'pointer',
+                    fontFamily: 'inherit',
+                  }}
+                >
+                  {editing ? (isHi ? 'बंद करें' : 'Close') : (isHi ? '✏️ एडिट करें' : '✏️ Edit')}
+                </button>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14 }}>
+                {[
+                  { key: 'name', label: isHi ? 'नाम' : 'Full Name' },
+                  { key: 'phone', label: isHi ? 'फ़ोन नंबर' : 'Phone' },
+                  { key: 'email', label: isHi ? 'ईमेल' : 'Email' },
+                  { key: 'location', label: isHi ? 'शहर / राज्य' : 'Location' },
+                ].map((field) => (
+                  <label key={field.key} style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 13, fontWeight: 700, color: '#4d463e' }}>
+                    {field.label}
+                    {editing ? (
+                      <input
+                        value={profile[field.key]}
+                        onChange={(e) => setProfile((p) => ({ ...p, [field.key]: e.target.value }))}
+                        style={{ padding: '10px 12px', borderRadius: 10, border: '1px solid #d5cbc0', fontFamily: 'inherit', fontSize: 14 }}
+                      />
+                    ) : (
+                      <div style={{ padding: '10px 12px', borderRadius: 10, background: '#f8f5f1', fontSize: 14.5, color: '#141d15' }}>
+                        {profile[field.key]}
+                      </div>
+                    )}
+                  </label>
+                ))}
+              </div>
+              {editing && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditing(false);
+                    notify(isHi ? 'प्रोफ़ाइल सेव हो गई!' : 'Profile saved!');
+                  }}
+                  style={{ marginTop: 16, background: '#087d28', color: '#fff', border: 'none', padding: '10px 22px', borderRadius: 10, fontWeight: 800, cursor: 'pointer', fontFamily: 'inherit' }}
+                >
+                  {isHi ? 'बदलाव सेव करें' : 'Save Changes'}
+                </button>
+              )}
+            </div>
+          )}
+
+          {active === 'posts' && (
+            <div>
+              <h2 style={{ margin: '0 0 16px', fontSize: 20, fontWeight: 900 }}>{isHi ? 'मेरी पोस्ट' : 'My Posts'}</h2>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                {MY_POSTS.map((p) => (
+                  <div key={p.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px 16px', borderRadius: 14, border: '1px solid #ebe3da', background: '#faf8f5' }}>
+                    <div>
+                      <strong style={{ fontSize: 15 }}>{p.title}</strong>
+                      <div style={{ fontSize: 13, color: '#087d28', fontWeight: 700 }}>{p.price}</div>
+                    </div>
+                    <div style={{ display: 'flex', gap: 12, alignItems: 'center', fontSize: 12.5 }}>
+                      <span>👁 {p.views}</span>
+                      <span style={{ background: '#eaf5e9', color: '#087d28', padding: '4px 10px', borderRadius: 999, fontWeight: 700 }}>{p.status}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {active === 'saved' && (
+            <div>
+              <h2 style={{ margin: '0 0 16px', fontSize: 20, fontWeight: 900 }}>{isHi ? 'सेव की हुई पोस्ट' : 'Saved Posts'}</h2>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                {SAVED_POSTS.map((p) => (
+                  <div key={p.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px 16px', borderRadius: 14, border: '1px solid #ebe3da', background: '#faf8f5' }}>
+                    <div>
+                      <strong style={{ fontSize: 15 }}>{p.title}</strong>
+                      <div style={{ fontSize: 12.5, color: '#556457' }}>📍 {p.location}</div>
+                    </div>
+                    <strong style={{ color: '#087d28', fontSize: 14 }}>{p.price}</strong>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {active === 'wallet' && (
+            <div>
+              <h2 style={{ margin: '0 0 16px', fontSize: 20, fontWeight: 900 }}>{isHi ? 'वॉलेट' : 'Wallet'}</h2>
+              <div style={{ background: '#eaf5e9', border: '1px solid #cbe4c9', borderRadius: 16, padding: 24, textAlign: 'center' }}>
+                <div style={{ fontSize: 13, fontWeight: 700, color: '#2f5d34' }}>{isHi ? 'उपलब्ध बैलेंस' : 'Available Balance'}</div>
+                <div style={{ fontSize: 36, fontWeight: 900, color: '#087d28', marginTop: 6 }}>{profile.points} {isHi ? 'पॉइंट' : 'Points'}</div>
+              </div>
+            </div>
+          )}
+
+          {active === 'language' && (
+            <div>
+              <h2 style={{ margin: '0 0 16px', fontSize: 20, fontWeight: 900 }}>{isHi ? 'भाषा चुनें' : 'Select Language'}</h2>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 12 }}>
+                {LANGUAGES.map((l) => (
+                  <button
+                    key={l.code}
+                    type="button"
+                    onClick={() => {
+                      onLangChange?.(l.code);
+                      notify(`🌐 ${l.label}`);
+                    }}
+                    style={{
+                      padding: '12px 16px',
+                      borderRadius: 12,
+                      border: lang === l.code ? '2px solid #087d28' : '1px solid #d9d0c6',
+                      background: lang === l.code ? '#eaf5e9' : '#ffffff',
+                      fontWeight: 800,
+                      cursor: 'pointer',
+                      fontFamily: 'inherit',
+                    }}
+                  >
+                    🌐 {l.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {active === 'ads' && (
+            <div>
+              <h2 style={{ margin: '0 0 14px', fontSize: 20, fontWeight: 900 }}>{isHi ? 'मेरे विज्ञापन' : 'My Ads'}</h2>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14 }}>
+                {[
+                  { title: isHi ? 'बेसिक बूस्ट (7 दिन)' : 'Basic Boost (7 Days)', price: '₹99', desc: isHi ? 'आपकी पोस्ट को 3x ज़्यादा किसान देखेंगे' : 'Get 3x more views from farmers' },
+                  { title: isHi ? 'प्रीमियम टॉप लिस्टिंग (30 दिन)' : 'Premium Top Listing (30 Days)', price: '₹299', desc: isHi ? 'कैटेगरी में सबसे ऊपर दिखेगी' : 'Appear at the top of your category' },
+                ].map((plan) => (
+                  <div key={plan.title} style={{ padding: 18, borderRadius: 16, border: '1px solid #e7ddd1', background: '#faf8f5' }}>
+                    <strong style={{ fontSize: 15.5 }}>{plan.title}</strong>
+                    <div style={{ fontSize: 24, fontWeight: 900, color: '#087d28', margin: '8px 0' }}>{plan.price}</div>
+                    <p style={{ margin: '0 0 12px', fontSize: 13, color: '#556457' }}>{plan.desc}</p>
+                    <button
+                      type="button"
+                      onClick={() => notify(isHi ? 'विज्ञापन अनुरोध भेजा गया!' : 'Ad request sent!')}
+                      style={{ background: '#087d28', color: '#fff', border: 'none', padding: '8px 16px', borderRadius: 10, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}
+                    >
+                      {isHi ? 'चुनें' : 'Select'}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {active === 'notifications' && (
+            <div>
+              <h2 style={{ margin: '0 0 14px', fontSize: 20, fontWeight: 900 }}>{isHi ? 'सूचनाएं' : 'Notifications'}</h2>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                {[
+                  { title: isHi ? 'आपकी पोस्ट मंजूर हुई' : 'Your post is live', desc: isHi ? 'शरबती गेहूं (ग्रेड A) अब सभी को दिख रही है।' : 'Sharbati Wheat (Grade A) is now visible to buyers.', time: isHi ? '2 घंटे पहले' : '2h ago' },
+                  { title: isHi ? 'नया मंडी भाव अलर्ट' : 'New Mandi Rate Alert', desc: isHi ? 'इंदौर मंडी में गेहूं +2.4% बढ़ा है।' : 'Wheat rose +2.4% in Indore mandi today.', time: isHi ? 'आज सुबह' : 'Today' },
+                  { title: isHi ? 'वॉलेट बोनस मिला' : 'Wallet Bonus Added', desc: isHi ? 'आपने 50 पॉइंट कमाए हैं।' : 'You earned 50 reward points.', time: isHi ? 'कल' : 'Yesterday' },
+                ].map((n) => (
+                  <div key={n.title} style={{ padding: '12px 16px', borderRadius: 12, border: '1px solid #ebe3da', background: '#faf8f5', display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
+                    <div>
+                      <strong style={{ fontSize: 14.5 }}>{n.title}</strong>
+                      <div style={{ fontSize: 13, color: '#556457' }}>{n.desc}</div>
+                    </div>
+                    <span style={{ fontSize: 12, color: '#7a7066', fontWeight: 600 }}>{n.time}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {active === 'blocked' && (
+            <div>
+              <h2 style={{ margin: '0 0 14px', fontSize: 20, fontWeight: 900 }}>{isHi ? 'ब्लॉक किए गए लोग' : 'Blocked Users'}</h2>
+              <p style={{ color: '#5b534b', fontSize: 14, background: '#faf8f5', padding: 18, borderRadius: 14, border: '1px solid #ebe3da' }}>
+                {isHi ? 'अभी आपने किसी भी उपयोगकर्ता को ब्लॉक नहीं किया है।' : 'You have not blocked any users yet.'}
+              </p>
+            </div>
+          )}
+
+          {active === 'privacy' && (
+            <div>
+              <h2 style={{ margin: '0 0 14px', fontSize: 20, fontWeight: 900 }}>{isHi ? 'गोपनीयता और विज्ञापन' : 'Privacy & Ads'}</h2>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                {[
+                  { label: isHi ? 'खरीदारों को फ़ोन नंबर दिखाएं' : 'Show phone number to buyers', checked: true },
+                  { label: isHi ? 'WhatsApp संपर्क की अनुमति दें' : 'Allow WhatsApp contact', checked: true },
+                  { label: isHi ? 'मंडी भाव व ऑफ़र अलर्ट' : 'Mandi rate & offer alerts', checked: true },
+                ].map((item) => (
+                  <label key={item.label} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', borderRadius: 12, border: '1px solid #ebe3da', background: '#faf8f5', fontWeight: 700, fontSize: 14, cursor: 'pointer' }}>
+                    <span>{item.label}</span>
+                    <input type="checkbox" defaultChecked={item.checked} onChange={() => notify(isHi ? 'सेटिंग अपडेट हुई' : 'Setting updated')} style={{ width: 18, height: 18, accentColor: '#087d28' }} />
+                  </label>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {active === 'help' && (
+            <div>
+              <h2 style={{ margin: '0 0 14px', fontSize: 20, fontWeight: 900 }}>{isHi ? 'मदद केंद्र' : 'Help Center'}</h2>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 18 }}>
+                {[
+                  { q: isHi ? 'नई पोस्ट कैसे डालें?' : 'How to create a post?', a: isHi ? 'ऊपर "+ पोस्ट बनाएं" बटन पर क्लिक करके फोटो, दाम और स्थान भरें।' : 'Click "+ Create Post" at the top and add photos, price, and location.' },
+                  { q: isHi ? 'सुरक्षित सौदा कैसे करें?' : 'How to trade safely?', a: isHi ? 'पैसे देने से पहले माल या मशीनरी की अच्छी तरह जांच जरूर करें।' : 'Always inspect produce or machinery before making any payment.' },
+                ].map((faq) => (
+                  <div key={faq.q} style={{ padding: '14px 16px', borderRadius: 12, border: '1px solid #ebe3da', background: '#faf8f5' }}>
+                    <strong style={{ display: 'block', fontSize: 14.5, marginBottom: 4 }}>{faq.q}</strong>
+                    <span style={{ fontSize: 13.5, color: '#4d5d4f' }}>{faq.a}</span>
+                  </div>
+                ))}
+              </div>
+              <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+                <a href="tel:+919307679353" style={{ background: '#087d28', color: '#fff', padding: '10px 18px', borderRadius: 10, textDecoration: 'none', fontWeight: 800, fontSize: 13.5 }}>📞 +91 93076 79353</a>
+                <a href="mailto:support@khetibazar.in" style={{ background: '#eaf5e9', color: '#087d28', padding: '10px 18px', borderRadius: 10, textDecoration: 'none', fontWeight: 800, fontSize: 13.5 }}>✉️ support@khetibazar.in</a>
+              </div>
+            </div>
+          )}
+        </section>
+      </main>
+
+      <Footer lang={lang} onCreatePost={onCreatePost} onNotify={notify} />
+
+      {toast && (
+        <div
+          style={{
+            position: 'fixed',
+            bottom: 24,
+            left: '50%',
+            transform: 'translateX(-50%)',
+            background: '#141d15',
+            color: '#fff',
+            padding: '10px 20px',
+            borderRadius: 999,
+            fontWeight: 700,
+            fontSize: 13.5,
+            zIndex: 1400,
+          }}
+        >
+          {toast}
+        </div>
+      )}
+    </div>
+  );
+}

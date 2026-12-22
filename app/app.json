@@ -1,0 +1,13 @@
+{
+  "expo": {
+    "name": "KHETI",
+    "slug": "kheti-app",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "plugins": [
+      "expo-status-bar"
+    ]
+  }
+}
