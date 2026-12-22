@@ -188,6 +188,17 @@ function CategoryPage({ categoryTitle = 'Vegetables & Fruits', subcategoryTitle 
     );
   };
 
+  const MACHINERY_IMAGES = [
+    'https://images.unsplash.com/photo-1605000797499-95a51c5269ae?auto=format&fit=crop&w=600&q=80',
+    'https://images.unsplash.com/photo-1592982537447-7440770cbfc9?auto=format&fit=crop&w=600&q=80',
+    'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=600&q=80',
+    'https://images.unsplash.com/photo-1625246333195-78d9c38ad449?auto=format&fit=crop&w=600&q=80',
+    'https://images.unsplash.com/photo-1530836369250-ef72a3f5cda8?auto=format&fit=crop&w=600&q=80',
+    'https://images.unsplash.com/photo-1574943320219-553eb213f72d?auto=format&fit=crop&w=600&q=80',
+    'https://images.unsplash.com/photo-1464226184884-fa280b87c399?auto=format&fit=crop&w=600&q=80',
+    'https://images.unsplash.com/photo-1589923188900-85dae523342b?auto=format&fit=crop&w=600&q=80',
+  ];
+
   const categoryPosts =
     activeCatTitle === 'सभी श्रेणियां' || activeCatTitle === 'All Categories'
       ? PRODUCTS
@@ -200,7 +211,9 @@ function CategoryPage({ categoryTitle = 'Vegetables & Fruits', subcategoryTitle 
             activeCatTitle.includes('मशीनरी') || activeCatTitle.includes('सिंचाई') || activeCatTitle.includes('ज़मीन')
               ? 'किराये पर'
               : 'बिक्री के लिए',
-          image: currentCategory?.image || p.image,
+          image: activeCatTitle.includes('मशीनरी')
+            ? MACHINERY_IMAGES[idx % MACHINERY_IMAGES.length]
+            : currentCategory?.image || p.image,
         }));
 
   const filtered = categoryPosts.filter((p) => {
